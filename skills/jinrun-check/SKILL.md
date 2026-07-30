@@ -36,6 +36,39 @@ jinrun-check（编排层）
 - 给了**描述文本** → 直接分析，标注「基于描述」
 - 信息不足 → 追问
 
+### Stage 0.5：依赖检查（30 秒）
+
+jinrun-check 依赖三个子 skill 的框架定义。进入 Stage 1 之前，检查它们是否可用：
+
+**检查方式**：
+1. 搜索 `jinrun-panduan` → 读取其 SKILL.md 中的三维框架和评分标准
+2. 搜索 `jinrun-bianjie` → 读取其 SKILL.md 中的七边界检验清单
+3. 搜索 `jinrun-shiyongcheck` → 读取其 SKILL.md 中的九维权重公式
+
+搜索路径：`.claude/skills/` → 项目 `.claude/skills/` → `E:\study713\金润-判断\` 等已知位置。
+
+**任一子 skill 未找到时，输出以下通知并终止**：
+
+```
+# ⚠️ jinrun-check 依赖缺失
+
+**无法继续**：以下子 skill 未找到：
+
+| 子 skill | 状态 | 安装建议 |
+|----------|------|---------|
+| jinrun-panduan | ❌ 未找到 / ✅ 已就绪 | [如果缺失] 从 github.com/jimmychung666/jinrun-check 下载 skills/jinrun-panduan/ |
+| jinrun-bianjie | ❌ 未找到 / ✅ 已就绪 | |
+| jinrun-shiyongcheck | ❌ 未找到 / ✅ 已就绪 | |
+
+**缺失数**：X/3
+
+---
+> ⚠️ jinrun-check 是编排层，不自带评分框架。请确保 3 个子 skill 全部安装后再运行。
+> 安装源：https://github.com/jimmychung666/jinrun-check
+```
+
+**全部就绪后**，读取三个子 skill 的框架定义（首次加载后缓存，同一会话不重复读取），进入 Stage 1。
+
 ### Stage 1：资格判定（panduan）
 
 用 jinrun-panduan 的三维框架检验目标 skill：
@@ -482,9 +515,18 @@ jinrun-check（编排层）
 
 ---
 
+## 权限声明
+
+| 等级 | 操作范围 |
+|------|---------|
+| 🟢 **自动执行** | 读取目标 skill 的 SKILL.md 及 references/；读取三个子 skill 的框架定义；按三级流水线依次执行评估；套用 14 节模板生成综合档案 |
+| 🟡 **人工确认** | 产品化路径中的 Phase 1-3 动议 — 是建议不是命令；「后续连接」中的协同方案 — 需验证实际兼容性；高分 skill 的「产品化」标签 — 由社区/平台最终认定 |
+| 🔴 **禁止执行** | 修改目标 skill 文件；在子 skill 缺失时降级运行或编造评分（Stage 0.5 硬门禁）；在目标 skill 未通过 Stage 1 时继续后续评估；输出来源不明的判断（14 节每一节必须标注来源） |
+
 ## 诚实边界
 
 - jinrun-check 是基于三个子 skill 框架的**编排和报告层**，评分标准来自子 skill，不发明新标准。
+- **运行前提**：3 个子 skill（jinrun-panduan / jinrun-bianjie / jinrun-shiyongcheck）必须全部安装。缺任一则 Stage 0.5 依赖检查终止，不会降级运行或编造评分。
 - 如果目标 skill 信息不足，标注「基于有限信息」并追问，不编造补充。
 - Stage 1 不合格就终止，不假装「后面可能还不错」。
 - 产品化分析的前提是 shiyongcheck ≥ 80，这是一个**逻辑门槛**，不是价值保证。实际市场表现需要验证。
